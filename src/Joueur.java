@@ -39,6 +39,10 @@ public class Joueur {
         return this.score;
     }
 
+    public ArrayList<Route> getRoutesPossedes(){
+        return this.routesPossedes;
+    }
+
     //une fonction pour aider prendre le decision pour peut acheter au fonction de nombre des carte de tel couleur
     public int compteCarte(Couleur color){
         int i = 0;
