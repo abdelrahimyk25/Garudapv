@@ -39,7 +39,7 @@ public class Joueur {
         return this.score;
     }
 
-    public ArrayList<Route> getRoutesPossedes(){
+    public ArrayList<Route>getRoutesPossedes(){
         return this.routesPossedes;
     }
 
@@ -72,46 +72,56 @@ public class Joueur {
      }
 
      // Fonction pour determiner si un joueur peut acheter une route ou pas (a modifier pour que il traite le joker comme optionelle)
-     public boolean peutAcheterRoute(Route route, int nbjoker){
+     public boolean peutAcheterRoute(Route route, int nbjoker, int nombreJoueurs, Couleur color_choisi){
+         Couleur payante = couleurDePaiement(route, color_choisi);
+         int nbCouleur = route.getLongueur() - nbjoker;
 
-        int nbcouleur = route.getLongueur() - nbjoker; // ici nbjoker est le nombre des joker aue le jouer decide d'utiliser
-        
-        return nbjoker >= 0 && nbcouleur >= 0 && compteCarte(Couleur.JOKER) >= nbjoker && compteCarte(route.getCouleur()) >= nbcouleur && this.getNavette() >= route.getLongueur();
+         return payante != null && payante != Couleur.GRIS && payante != Couleur.JOKER
+         && route.estDisponible(nombreJoueurs) && nbjoker >= 0 && nbCouleur >= 0 
+         && compteCarte(Couleur.JOKER) >= nbjoker && compteCarte(payante) >= nbCouleur
+         && this.navetteRestaunts >= route.getLongueur();
      }
 
+     public boolean peutAcheterRoute(Route route, int nbJoker, int nombreJoueurs){
+        return peutAcheterRoute(route, nbJoker, nombreJoueurs, route.getCouleur());
+     }
 
-     // Fonction pour enlevent des cards pour un achat 
-     public void payerRoute(Route route, int nbjoker){
+     // Function pour retirer des cartes
 
-        if (peutAcheterRoute(route,nbjoker)){
-            int nbcouleur = route.getLongueur() - nbjoker;
-            
-            int i = 0;
-            while (i < getHand().size() && (nbcouleur > 0 || nbjoker > 0)){
-                Couleur col = getHand().get(i).getCouleur();
-                if (col == route.getCouleur() && nbcouleur > 0){
-                    getHand().remove(i);
-                    nbcouleur--;
-                }else if(col == Couleur.JOKER && nbjoker > 0){
-                        getHand().remove(i);
-                        nbjoker--;
-                 }else{
-                    i++;
-                }
+     private void retirerCartes(Couleur couleur, int n, Paquet<CarteTransport> paquet){
+
+        int i = 0;
+        while (n > 0 && i < hand.size()){
+            if (hand.get(i).getCouleur() == couleur){
+                paquet.defausse(hand.remove(i));
+                n--;
+            }else{
+                i++;
             }
-            this.navetteRestaunts -= route.getLongueur();
         }
-
      }
-     // Fonction pour possedre une route
-     public void acheterRoute(Route route, int nbjoker, int nombreJoueurs){
-        if(route.getProprietaire() == null && peutAcheterRoute(route, nbjoker)){
-            payerRoute(route, nbjoker);
-            route.prendre(this, nbjoker);
-            this.routesPossedes.add(route);
+
+    // Fonction pour acheter une route
+    public boolean acheterRoute(Route route , int nbJoker, int nombreJoueurs, Couleur 
+        couleur_choisi, Paquet<CarteTransport> paquet){
+            if (!peutAcheterRoute(route, nbJoker, nombreJoueurs, couleur_choisi)){
+                return false;
+            }
+
+        Couleur payante = couleurDePaiement(route, couleur_choisi);
+        retirerCartes(payante,route.getLongueur()- nbJoker, paquet);
+        retirerCartes(Couleur.JOKER, nbJoker, paquet);
+        this.navetteRestaunts -= route.getLongueur();
+        route.prendre(this,nombreJoueurs);
+        routesPossedes.add(route);
+        return true;
+
         }
-
-     }
+    // la meme fonction mais plus facile a utiliser
+    public boolean acheterRoute(Route route, int nbJoker, int nombreJoueurs, Paquet<CarteTransport> paquet){
+        return acheterRoute(route, nbJoker, nombreJoueurs, route.getCouleur(), paquet);
+    }
+    
 
      // Fonction pour verifier si l'objective est completé ou pas
 
@@ -126,7 +136,14 @@ public class Joueur {
         return 1;
       }
 
+     // Fonction helper pour decider le color choisi pour payer des routes gris
 
+     private Couleur couleurDePaiement(Route route, Couleur color_choisi){
+        if (route.getCouleur() != Couleur.GRIS){
+            return route.getCouleur();
+        }
+        return color_choisi;
+     }
     }
 
 
