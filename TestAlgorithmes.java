@@ -53,7 +53,7 @@ public class TestAlgorithmes {
         // Si la file est vide et qu'on n'a jamais croisé 'arrivee' : pas de chemin !
         return false;
     }
-
+    
     // ==========================================================
     // 2. LE PROGRAMME DE TEST (Le point d'entrée 'main')
     // ==========================================================
