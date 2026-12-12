@@ -1,4 +1,3 @@
-import java.util.*;
 
 /**
  * Programme de test pour valider les algorithmes du GestionnaireReseau :

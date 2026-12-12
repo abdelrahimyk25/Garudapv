@@ -10,8 +10,8 @@ public class JoueurIA extends Joueur{
     public void JouerTourIA(List<Route>touteslesroutes , Paquet<CarteTransport>pioche ){
             // si lia peut acheter une route elle achete//
         for ( Route r : touteslesroutes){
-            if (r.getProprietaire() == null && this.peutAcheterRoute(r, 0)) {
-                this.acheterRoute(r, 0, 4);
+            if (r.getProprietaire() == null && this.peutAcheterRoute(r, 0,4)) {
+                this.acheterRoute(r, 0, 4,pioche);
                 return;
             }
             
