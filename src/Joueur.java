@@ -39,6 +39,10 @@ public class Joueur {
         return this.score;
     }
 
+    public void setScore(int x){
+        this.score = x;
+    }
+
     public ArrayList<Route>getRoutesPossedes(){
         return this.routesPossedes;
     }
@@ -123,18 +127,6 @@ public class Joueur {
     }
     
 
-     // Fonction pour verifier si l'objective est completé ou pas
-
-     public boolean verifierOB(){
-        return true;
-     }
-
-     // Fonction pour calculer le score
-
-      public int calculateScore(){
-          
-        return 1;
-      }
 
      // Fonction helper pour decider le color choisi pour payer des routes gris
 

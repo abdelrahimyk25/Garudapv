@@ -63,9 +63,9 @@ public class TestGestionnaireReseau {
         System.out.println("\n=> Longueur calculée par l'algorithme : " + plusLong + " wagons (Attendu: 9)");
 
         if (conn1 && !conn2 && objValide && plusLong == 9) {
-            System.out.println("\n✅ TOUS LES TESTS SONT PASSÉS AVEC SUCCÈS !");
+            System.out.println("\n TOUS LES TESTS SONT PASSÉS AVEC SUCCÈS !");
         } else {
-            System.out.println("\n❌ Erreur dans un des tests.");
+            System.out.println("\n Erreur dans un des tests.");
         }
     }
 }

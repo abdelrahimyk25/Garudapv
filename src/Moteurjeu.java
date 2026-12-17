@@ -7,7 +7,9 @@ public class Moteurjeu {
     private List<Joueur> joueurs;
     private Paquet<CarteTransport> piocheTransport;
     private Paquet<CarteObjectif> piocheObjectif;
+    private ArrayList<CarteTransport> cartesVisibles;
     private Scanner scanner;
+
 
     // Constructeur : prépare le plateau et les deux pioches mélangées
     public Moteurjeu() {
@@ -16,6 +18,7 @@ public class Moteurjeu {
         this.scanner = new Scanner(System.in);
         this.piocheTransport = new Paquet<>();
         this.piocheObjectif = new Paquet<>();
+        this.cartesVisibles = new ArrayList<>();
 
         // Remplissage du paquet de cartes transport (10 cartes par couleur sauf GRIS)
         for (Couleur c : Couleur.values()) {
@@ -56,6 +59,7 @@ public class Moteurjeu {
                 j.AjouterCO(co);
             }
         }
+        initialiserCartesVisibles();
     }
 
     // Boucle principale de jeu + décompte final
@@ -105,15 +109,7 @@ public class Moteurjeu {
         if (choix == 3) {
             return false;
         } else if (choix == 1) {
-            for (int i = 0; i < 2; i++) {
-                CarteTransport carte = piocheTransport.piocher();
-                if (carte != null) {
-                    j.AjouterCT(carte);
-                    System.out.println("Vous avez pioche : " + carte.getCouleur());
-                } else {
-                    System.out.println("La pioche est vide !");
-                }
-            }
+           piocheTransport(j);
         } else if (choix == 2) {
             List<Route> routes = plateau.getRoutes();
             System.out.println("\nRoutes du plateau :");
@@ -159,17 +155,20 @@ public class Moteurjeu {
     }
 
     private void afficherMainEtObjectifs(Joueur j) {
-        System.out.print("Votre main : [");
-        for (int i = 0; i < j.getHand().size(); i++) {
-            System.out.print(j.getHand().get(i).getCouleur());
-            if (i < j.getHand().size() - 1) System.out.print(", ");
+     System.out.println("\n == Votre main ===");
+     
+     for (Couleur c : Couleur.values()){
+        int nombre = j.compteCarte(c);
+        if (nombre > 0) {
+            System.out.println(c + ":" + nombre);
         }
-        System.out.println("]");
+     }
+     System.out.println("\n Total de cartes : " + j.getHand().size());
+     System.out.println("\n == Vos objectifs ==");
 
-        System.out.println("Vos objectifs :");
-        for (CarteObjectif o : j.getObjectives()) {
-            System.out.println("  - " + o.getTitle() + " (" + o.getValue() + " pts)");
-        }
+     for (CarteObjectif o : j.getObjectives()){
+        System.out.println(o.getTitle() + "(" + o.getValue() + " pts)");
+     }
     }
 
     private boolean toutesRoutesPrises() {
@@ -260,6 +259,88 @@ public class Moteurjeu {
         }
     }
 
+    private void initialiserCartesVisibles(){
+        for (int i = 0; i < 5; i++){
+            CarteTransport carte = piocheTransport.piocher();
+            if (carte != null){
+                cartesVisibles.add(carte);
+            }
+    }
+    }
+
+    private void afficherCartesVisibles(){
+        System.out.println("== Cartes Visibles == ");
+        for (int i = 0; i < cartesVisibles.size(); i++){
+            System.out.println((i+1) + "-" + cartesVisibles.get(i).getCouleur());
+                }
+    }
+
+    public void piocheTransport(Joueur j){
+        int nbCartes = 0;
+        while (nbCartes < 2) {
+            afficherCartesVisibles();
+
+            System.out.println("Carte" + (nbCartes+1) +"/2");
+            System.out.println("D'ou voulez-vous piocher ?");
+            System.out.println("[1] - Paquet");
+            System.out.println("[2] - Cartes Visibles");
+            
+            int choix = lireEntier();
+           
+            if (choix == 1){
+                CarteTransport carte = piocheTransport.piocher();
+                if (carte == null){
+                System.out.println("La pioche est vide !");
+
+                boolean VisibleDisponible = false;
+
+                for (CarteTransport c : cartesVisibles){
+                    if (nbCartes == 0 || c.getCouleur() != Couleur.JOKER){
+                        VisibleDisponible = true;
+                        break;
+                    }
+                }
+                if (!VisibleDisponible){
+                    break;
+                } 
+                    continue;
+                }
+            
+            
+            j.AjouterCT(carte);
+            nbCartes++;
+
+            System.out.println("Vous avez pioche : " + carte.getCouleur());
+           } else if (choix == 2){
+            System.out.print("Numero de la carte visible : ");
+            int index = lireEntier() - 1;
+
+            if (index < 0 || index >= cartesVisibles.size()){
+                System.out.println("Numero invalide !");
+                continue;
+            }
+            CarteTransport card = cartesVisibles.get(index);
+            if (nbCartes == 1 && card.getCouleur() == Couleur.JOKER){
+                System.out.println("Vous ne pouver pas prendre ce joker");
+                continue;
+            }
+            j.AjouterCT(card);
+            CarteTransport nouvelle = piocheTransport.piocher();
+            if (nouvelle != null){
+                cartesVisibles.set(index, nouvelle);
+        }else{
+            cartesVisibles.remove(index);
+        }
+        System.out.println("Vous avez pioche : " + card.getCouleur());
+        nbCartes++;
+        if (card.getCouleur() == Couleur.JOKER){
+            break;
+        }
+    } else {
+        System.out.println("Choix invalide !");
+    }
+}
+}
     public static void main(String[] args) {
         Moteurjeu jeu = new Moteurjeu();
         jeu.initialisationJoueur();
