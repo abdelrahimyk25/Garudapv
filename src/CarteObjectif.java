@@ -34,6 +34,10 @@ public class CarteObjectif implements Carte {
         this.estValide = true;
     }
 
+    public boolean isValide(){
+        return this.estValide;
+    }
+
     @Override 
     public String getDiscription(){
         return "Carte Objective : departure " + this.Departure + " -> " + this.Destination + " ( " + this.point_value + ")" + "current state : " + estValide;

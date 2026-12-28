@@ -42,6 +42,10 @@ public class Route {
         return voieParallele != null;
     }
 
+    public Route getVoieParallele() {
+        return voieParallele;
+    }
+
     public void setProprio(Joueur autre){
         this.proprietaire = autre;
     }

@@ -44,5 +44,23 @@ public class Paquet<T extends Carte> {
         pioche.addAll((defausse));
         defausse.clear();
         Collections.shuffle(pioche);
-}
+    }
+
+    public void remettreEnDessous(T carte){
+        if (carte != null){
+            pioche.add(carte);
+        }
+    }
+
+    public int taillePioche(){
+        return pioche.size();
+    }
+
+    public int tailleDefausse(){
+        return defausse.size();
+    }
+
+    public boolean estVide(){
+        return pioche.isEmpty() && defausse.isEmpty();
+    }
 }
